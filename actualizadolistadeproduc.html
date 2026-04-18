@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Inventario</title>
+</head>
+<body>
+
+  <h2>Inventario de Productos</h2>
+
+  <label>Código: <input type="number" id="f-codigo"></label><br><br>
+  <label>Nombre: <input type="text" id="f-nombre"></label><br><br>
+  <label>Cantidad: <input type="number" id="f-cantidad"></label><br><br>
+  <label>Costo: <input type="number" id="f-costo"></label><br><br>
+
+  <button onclick="accionAgregar()">Agregar al final</button>
+  <button onclick="accionAgregarInicio()">Agregar al inicio</button>
+  <br><br>
+
+  <label>Posición: <input type="number" id="f-posicion"></label>
+  <button onclick="accionInsertar()">Insertar en posición</button>
+  <br><br>
+
+  <label>Código buscar/eliminar: <input type="number" id="f-buscar"></label>
+  <button onclick="accionBuscar()">Buscar</button>
+  <button onclick="accionEliminar()">Eliminar</button>
+  <br><br>
+
+  <button onclick="accionListar()">Listar inventario</button>
+  <button onclick="accionExtraerPrimero()">Extraer primero</button>
+
+  <br><br>
+  <h3>Detalle de operaciones:</h3>
+  <div id="log" style="border: 1px solid black; padding: 10px; min-height: 100px;"></div>
+
+  <script>
+
+    class producto {
+      constructor(codigo, nombre, cantidad, costo) {
+        this.codigo   = Number(codigo);
+        this.nombre   = nombre;
+        this.cantidad = Number(cantidad);
+        this.costo    = Number(costo);
+      }
+
+      info() {
+        return "Código: " + this.codigo + " | Nombre: " + this.nombre + " | Cantidad: " + this.cantidad + " | Costo: $" + this.costo;
+      }
+
+      infoHtml() {
+        return "Código: " + this.codigo + " | Nombre: " + this.nombre + " | Cantidad: " + this.cantidad + " | Costo: $" + this.costo;
+      }
+    }
+
+    class Inventario {
+      constructor() {
+        this.datos = [];
+      }
+
+      agregar(producto) {
+        this.datos.push(producto);
+      }
+
+      agregarAlInicio(producto) {
+        this.datos.push(null);
+        for (let i = this.datos.length - 1; i > 0; i--) {
+          this.datos[i] = this.datos[i - 1];
+        }
+        this.datos[0] = producto;
+      }
+
+      insertarEnPosicion(producto, pos) {
+        if (pos < 0 || pos > this.datos.length) return false;
+        this.datos.push(null);
+        for (let i = this.datos.length - 1; i > pos; i--) {
+          this.datos[i] = this.datos[i - 1];
+        }
+        this.datos[pos] = producto;
+        return true;
+      }
+
+      buscar(codigo) {
+        codigo = Number(codigo);
+        for (let i = 0; i < this.datos.length; i++) {
+          if (this.datos[i].codigo === codigo) return this.datos[i];
+        }
+        return null;
+      }
+
+      eliminar(codigo) {
+        codigo = Number(codigo);
+        let posicion = -1;
+        for (let i = 0; i < this.datos.length; i++) {
+          if (this.datos[i].codigo === codigo) { posicion = i; break; }
+        }
+        if (posicion !== -1) {
+          for (let i = posicion; i < this.datos.length - 1; i++) {
+            this.datos[i] = this.datos[i + 1];
+          }
+          this.datos.pop();
+          return true;
+        }
+        return false;
+      }
+
+      listar() {
+        let texto = "";
+        for (let i = 0; i < this.datos.length; i++) {
+          texto += "[" + i + "] " + this.datos[i].info() + "\n";
+        }
+        return texto;
+      }
+
+      extraerPrimero() {
+        if (this.datos.length === 0) return null;
+        let primero = this.datos[0];
+        for (let i = 0; i < this.datos.length - 1; i++) {
+          this.datos[i] = this.datos[i + 1];
+        }
+        this.datos.pop();
+        return primero;
+      }
+    }
+
+    let inv = new Inventario();
+       
+    function log(msg) {
+      document.getElementById('log').innerHTML += msg + "<br>";
+    }
+
+    function accionAgregar() {
+      let codigo   = document.getElementById('f-codigo').value;
+      let nombre   = document.getElementById('f-nombre').value;
+      let cantidad = document.getElementById('f-cantidad').value;
+      let costo    = document.getElementById('f-costo').value;
+      let p = new Producto(codigo, nombre, cantidad, costo);
+      inv.agregar(p);
+      log("Agregado al final: " + p.infoHtml());
+    }
+
+    function accionAgregarInicio() {
+      let codigo   = document.getElementById('f-codigo').value;
+      let nombre   = document.getElementById('f-nombre').value;
+      let cantidad = document.getElementById('f-cantidad').value;
+      let costo    = document.getElementById('f-costo').value;
+      let p = new Producto(codigo, nombre, cantidad, costo);
+      inv.agregarAlInicio(p);
+      log("Agregado al inicio: " + p.infoHtml());
+    }
+
+    function accionInsertar() {
+      let codigo   = document.getElementById('f-codigo').value;
+      let nombre   = document.getElementById('f-nombre').value;
+      let cantidad = document.getElementById('f-cantidad').value;
+      let costo    = document.getElementById('f-costo').value;
+      let pos = Number(document.getElementById('f-posicion').value);
+      let p = new Producto(codigo, nombre, cantidad, costo);
+      let resultado = inv.insertarEnPosicion(p, pos);
+      if (resultado) log("Insertado en posición " + pos + ": " + p.infoHtml());
+      else    log("Error: posición fuera de rango.");
+    }
+
+    function accionBuscar() {
+      let codigo = Number(document.getElementById('f-buscar').value);
+      let p = inv.buscar(codigo);
+      if (p) log("Encontrado: " + p.infoHtml());
+      else   log("No encontrado: código " + codigo);
+    }
+
+    function accionEliminar() {
+      let codigo = Number(document.getElementById('f-buscar').value);
+      let resultado = inv.eliminar(codigo);
+      if (resultado) log("Eliminado: código " + codigo);
+      else    log("No encontrado: código " + codigo);
+    }
+
+    function accionListar() {
+      let lista = inv.listar();
+      if (lista === "") log("El inventario está vacío.");
+      else log("--- Inventario ---<br>" + lista.replace(/\n/g, "<br>"));
+    }
+
+    function accionExtraerPrimero() {
+      let p = inv.extraerPrimero();
+      if (p) log("Extraído: " + p.infoHtml());
+      else   log("El inventario está vacío.");
+    }
+
+  </script>
+</body>
+</html>
